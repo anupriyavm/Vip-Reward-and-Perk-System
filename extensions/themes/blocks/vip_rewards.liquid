@@ -1,0 +1,129 @@
+
+{% assign availablePoints = customer.metafields.custom.customer_rewards.value %}
+{% assign customertag = customer.tags | downcase | strip | replace: " ", "" %}
+{% assign customerid= customer.id %}
+{% assign status= shop.metafields.custom.status.value %}
+
+{% if customer and customertag contains 'vip' %}
+  <div class="vip-card">
+    <div class="vip-header">
+      <h3 style="color: white;">VIP Rewards</h3>
+    </div>
+
+    <div class="vip-body">
+      <p class="vip-points">
+        Available Points:
+        <span id="availablePoints">
+          {{ availablePoints | default: 0 }}
+        </span>
+      </p>
+
+      <div class="vip-input-group">
+        <input 
+          type="number" 
+          id="redeemPoints" 
+          placeholder="Enter points"
+          min="0"
+        />
+
+        <button type="button" id="applyPointsBtn" >Apply</button>
+      </div>
+
+      <p id="vipMessage" class="vip-message"></p>
+    </div>
+
+  </div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("applyPointsBtn");
+  const input = document.getElementById("redeemPoints");
+  const available = document.getElementById("availablePoints");
+  const message = document.getElementById("vipMessage");
+
+  if (!btn) return;
+
+  btn.addEventListener("click", async () => {
+    const points = parseInt(input.value);
+    const availablePoints = parseInt(available.innerText);
+
+    if (!points || points <= 0) {
+      message.innerText = "Enter valid points";
+      return;
+    }
+
+    if (points > availablePoints) {
+      message.innerText = "Not enough points";
+      return;
+    }
+
+    if (points > 500) {
+      message.innerText = "Maximum redeem is 500";
+      return;
+    }
+
+    message.innerText = "Applying reward...";
+
+    try {
+      const res = await fetch("/apps/redeem", {  
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({points})
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        window.location.href = `/discount/${data.code}?redirect=/cart`;
+        
+      } else {
+        message.innerText = data.error || "Failed";
+      }
+
+    } catch (err) {
+      message.innerText = "Server error";
+      console.log(err);
+    }
+  });
+});
+</script>
+
+{% style %}
+.vip-card {
+  max-width: 420px;
+  margin-top: 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 8px 25px rgba(247, 245, 245, 0.08);
+  border: 1px solid #eee;
+  font-family: inherit;
+}
+
+.vip-header {
+  background: linear-gradient(135deg, #070606, #080908);
+  color: #fff;
+  padding: 5px;
+  text-align: center;
+}
+
+.vip-body {
+  padding: 18px;
+}
+
+{% endstyle %}
+
+
+{% schema %}
+{
+  "name": "Rewards",
+  "target": "section",
+  "settings": [],
+  "enabled_on":{
+  "templates":["cart"]
+}
+}
+{% endschema %}

@@ -1,0 +1,30 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "a8ec5c7ddee315a394fe1c8fa2dc3213"
+name = "vip_reward"
+application_url = "https://example.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/create" ]
+  uri = "/webhooks/order_create"
+
+[app_proxy]
+url = "/my-app-proxy"
+prefix = "apps"
+subpath = "redeem"
+
+
+[webhooks]
+api_version = "2026-04"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products,read_orders,write_customers,write_orders,read_customers, write_discounts,write_app_proxy"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
